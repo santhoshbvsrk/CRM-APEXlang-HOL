@@ -1,0 +1,673 @@
+page 36 (
+    name: Sales Representative Dashboard
+    alias: SALES-REPRESENTATIVE-DASHBOARD
+    title: Sales Representative Dashboard
+    pageGroup: @dashboards
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Scopes every dashboard component to the logged-in representative through CRM_USERS and modal activity logging.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region current-target (
+        name: name: Current Target
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(t.TARGET_AMT), 0) as METRIC
+                from CRM_SALES_TARGETS t
+                where trunc(sysdate) between t.PERIOD_START_DATE and t.PERIOD_END_DATE
+                  and t.TARGET_SCOPE_CODE = 'USER'
+                  and t.USER_ID = (
+                      select u.USER_ID
+                      from CRM_USERS u
+                      where upper(u.USERNAME) = upper(:APP_USER)
+                  )
+                ```
+            pageItemsToSubmit: APP_USER
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows current-period sales target amount for personal performance tracking.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Target Amount
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Current period target
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-target-arrow
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region daily-workload (
+        name: Daily Workload
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ACTIVITIES
+            whereClause: COMPLETED_ON is null and ASSIGNED_USER_ID = (select u.USER_ID from CRM_USERS u where upper(u.USERNAME) = upper(:APP_USER))
+            pageItemsToSubmit: APP_USER
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: DUE_ON, SUBJECT
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists incomplete activities and provides modal activity logging.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACTIVITY_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column ACTIVITY_STATUS_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-activity-statuses
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column ACTIVITY_TYPE_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Type
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-activity-types
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column ASSIGNED_USER_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Assigned User
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column COMPLETED_ON (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Completed On
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 21
+                    items: {
+                        P21_ACTIVITY_ID: \#ACTIVITY_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column DUE_ON (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Due On
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column SUBJECT (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Subject
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region lead-mix-by-source (
+        name: Lead Mix by Source
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Charts lead volume by source for acquisition review.
+        }
+        chart {
+            type: donut
+        }
+        title {
+            title: Lead Mix by Source
+        }
+        legend {
+            show: false
+        }
+
+        series lead-mix-by-source (
+            name: Lead Mix by Source
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select nvl(src.DESCRIPTION, 'Unassigned') as LABEL
+                         , count(l.LEAD_ID) as VALUE
+                    from CRM_LEADS l
+                    left join CRM_LEAD_SOURCES src
+                        on src.LEAD_SOURCE_ID = l.LEAD_SOURCE_ID
+                    where l.USER_OWNER_ID = (
+                        select u.USER_ID
+                        from CRM_USERS u
+                        where upper(u.USERNAME) = upper(:APP_USER)
+                    )
+                    group by src.DESCRIPTION
+                    order by VALUE desc
+                    ```
+                pageItemsToSubmit: APP_USER
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+        )
+
+    )
+
+    region open-pipeline-value (
+        name: name: Open Pipeline Value
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(o.VALUE_AMT), 0) as METRIC
+                from CRM_OPPORTUNITIES o
+                where o.USER_OWNER_ID = (
+                    select u.USER_ID
+                    from CRM_USERS u
+                    where upper(u.USERNAME) = upper(:APP_USER)
+                )
+                ```
+            pageItemsToSubmit: APP_USER
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows open opportunity value for representative pipeline review.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Pipeline Value
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Open opportunity value
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region overdue-activities (
+        name: name: Overdue Activities
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select count(a.ACTIVITY_ID) as METRIC
+                from CRM_ACTIVITIES a
+                where a.DUE_ON < trunc(sysdate)
+                  and a.COMPLETED_ON is null
+                  and a.ASSIGNED_USER_ID = (
+                      select u.USER_ID
+                      from CRM_USERS u
+                      where upper(u.USERNAME) = upper(:APP_USER)
+                  )
+                ```
+            pageItemsToSubmit: APP_USER
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Counts incomplete activities past due for follow-up discipline.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Overdue Activities
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Due before today
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-calendar-alarm
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+    )
+
+    region overdue-collections (
+        name: name: Overdue Collections
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(i.OUTSTANDING_AMT), 0) as METRIC
+                from CRM_INVOICES i
+                join CRM_ORDERS o
+                    on o.ORDER_ID = i.ORDER_ID
+                where i.DUE_DATE < trunc(sysdate)
+                  and nvl(i.OUTSTANDING_AMT, 0) > 0
+                  and o.USER_SALES_ID = (
+                      select u.USER_ID
+                      from CRM_USERS u
+                      where upper(u.USERNAME) = upper(:APP_USER)
+                  )
+                ```
+            pageItemsToSubmit: APP_USER
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows overdue outstanding invoice amount for collection follow-up.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Overdue Amount
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Past due balance
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-credit-card
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region pipeline-by-stage (
+        name: Pipeline by Stage
+        type: chart
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Charts opportunity value by stage for daily pipeline review.
+        }
+        title {
+            title: Pipeline by Stage
+        }
+        legend {
+            show: false
+        }
+
+        series pipeline-by-stage (
+            name: Pipeline by Stage
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select s.DESCRIPTION as LABEL
+                         , nvl(sum(o.VALUE_AMT), 0) as VALUE
+                    from CRM_OPPORTUNITIES o
+                    join CRM_OPPORTUNITY_STAGES s
+                        on s.OPPORTUNITY_STAGE_ID = o.OPPORTUNITY_STAGE_ID
+                    where o.USER_OWNER_ID = (
+                        select u.USER_ID
+                        from CRM_USERS u
+                        where upper(u.USERNAME) = upper(:APP_USER)
+                    )
+                    group by s.DESCRIPTION, s.SEQ_NO
+                    order by s.SEQ_NO
+                    ```
+                pageItemsToSubmit: APP_USER
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    button log-activity (
+        buttonName: LOG-ACTIVITY
+        label: Log Activity
+        layout {
+            sequence: 1
+            region: @daily-workload
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 21
+            }
+        }
+        security {
+            authorizationScheme: @administrator-or-sales-representative
+        }
+    )
+
+    dynamicAction dialog-refresh-daily-workload (
+        name: Refresh on dialog close Daily Workload
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @daily-workload
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @daily-workload
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

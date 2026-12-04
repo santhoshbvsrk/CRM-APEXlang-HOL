@@ -1,0 +1,724 @@
+page 16 (
+    name: Quote Form
+    alias: QUOTE-FORM
+    title: Quote Form
+    pageGroup: @quote-management
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Maintains quote version, status, approval, dates, amounts, terms, and notes.
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region quote (
+        name: Quote
+        type: form
+        source {
+            location: localDatabase
+            tableName: CRM_QUOTES
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        comments {
+            comments: Maintains one quote record from CRM workflows.
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P16_ACCOUNT_ID (
+        type: selectList
+        label {
+            label: Account
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 30
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: ACCOUNT_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_APPROVAL_STATUS_ID (
+        type: selectList
+        label {
+            label: Approval Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-approval-statuses
+        }
+        layout {
+            sequence: 80
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @quote
+            column: APPROVAL_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_CONTACT_ID (
+        type: selectList
+        label {
+            label: Contact
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-contacts
+        }
+        layout {
+            sequence: 50
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @quote
+            column: CONTACT_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_CUSTOMER_ID (
+        type: selectList
+        label {
+            label: Customer
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-customers
+        }
+        layout {
+            sequence: 40
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @quote
+            column: CUSTOMER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_DISCOUNT_AMT (
+        type: numberField
+        label {
+            label: Discount
+            alignment: right
+        }
+        layout {
+            sequence: 130
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 32
+        }
+        source {
+            formRegion: @quote
+            column: DISCOUNT_AMT
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_EXPIRY_DATE (
+        type: datePicker
+        label {
+            label: Expiry Date
+            alignment: right
+        }
+        layout {
+            sequence: 120
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @quote
+            column: EXPIRY_DATE
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_OPPORTUNITY_ID (
+        type: selectList
+        label {
+            label: Opportunity
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-opportunities
+        }
+        layout {
+            sequence: 20
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: OPPORTUNITY_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_QUOTE_DATE (
+        type: datePicker
+        label {
+            label: Quote Date
+            alignment: right
+        }
+        layout {
+            sequence: 110
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: QUOTE_DATE
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_QUOTE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @quote
+            slot: regionBody
+        }
+        source {
+            formRegion: @quote
+            column: QUOTE_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_QUOTE_NO (
+        type: textField
+        label {
+            label: Quote Number
+            alignment: right
+        }
+        layout {
+            sequence: 90
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: QUOTE_NO
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_QUOTE_STATUS_ID (
+        type: selectList
+        label {
+            label: Quote Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-quote-statuses
+        }
+        layout {
+            sequence: 70
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: QUOTE_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_SPECIAL_NOTES (
+        type: textarea
+        label {
+            label: Special Notes
+            alignment: right
+        }
+        layout {
+            sequence: 170
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @quote
+            column: SPECIAL_NOTES
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_TAX_AMT (
+        type: numberField
+        label {
+            label: Tax
+            alignment: right
+        }
+        layout {
+            sequence: 140
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 32
+        }
+        source {
+            formRegion: @quote
+            column: TAX_AMT
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_TERMS_TEXT (
+        type: textarea
+        label {
+            label: Terms
+            alignment: right
+        }
+        layout {
+            sequence: 160
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @quote
+            column: TERMS_TEXT
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_TOTAL_AMT (
+        type: numberField
+        label {
+            label: Total Amount
+            alignment: right
+        }
+        layout {
+            sequence: 150
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 32
+        }
+        source {
+            formRegion: @quote
+            column: TOTAL_AMT
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_USER_OWNER_ID (
+        type: selectList
+        label {
+            label: Owner
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users
+        }
+        layout {
+            sequence: 60
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: USER_OWNER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_VERSION_NO (
+        type: numberField
+        label {
+            label: Version
+            alignment: right
+        }
+        layout {
+            sequence: 100
+            region: @quote
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @quote
+            column: VERSION_NO
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button apply-changes (
+        buttonName: APPLY-CHANGES
+        label: Apply Changes
+        layout {
+            sequence: 2
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P16_QUOTE_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 4
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+
+        triggerAction cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 1
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P16_QUOTE_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 3
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P16_QUOTE_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: P16_QUOTE_ID
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 2058286859
+        }
+    )
+
+    process initialize-form-quote (
+        name: Initialize form Quote
+        type: formInitialization
+        formRegion: @quote
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 480581446
+        }
+    )
+
+    process process-form-quote (
+        name: Process form Quote
+        type: formAutoRowProcessing
+        formRegion: @quote
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 559001836
+        }
+    )
+
+)
+

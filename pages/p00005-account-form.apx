@@ -1,0 +1,480 @@
+page 5 (
+    name: Account Form
+    alias: ACCOUNT-FORM
+    title: Account Form
+    pageGroup: @accounts-and-contacts
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Captures account ownership, geography, industry, and relationship status fields.
+    }
+
+    region account (
+        name: Account
+        type: form
+        source {
+            location: localDatabase
+            tableName: CRM_ACCOUNTS
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        comments {
+            comments: Maintains one account record from CRM workflows.
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    pageItem P5_ACCOUNT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @account
+            slot: regionBody
+        }
+        source {
+            formRegion: @account
+            column: ACCOUNT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_ACCOUNT_RELATIONSHIP_STATUS_ID (
+        type: selectList
+        label {
+            label: Relationship Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-account-relationship-statuses
+        }
+        layout {
+            sequence: 40
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @account
+            column: ACCOUNT_RELATIONSHIP_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_BRANCH_ID (
+        type: selectList
+        label {
+            label: Branch
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-branches
+        }
+        layout {
+            sequence: 80
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @account
+            column: BRANCH_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_CITY (
+        type: textField
+        label {
+            label: City
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @account
+            column: CITY
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_INDUSTRY_ID (
+        type: selectList
+        label {
+            label: Industry
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-industries
+        }
+        layout {
+            sequence: 30
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @account
+            column: INDUSTRY_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_NAME (
+        type: textField
+        label {
+            label: Account Name
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @account
+            column: NAME
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_STATE (
+        type: textField
+        label {
+            label: State
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @account
+            column: STATE
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_USER_OWNER_ID (
+        type: selectList
+        label {
+            label: Owner
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users
+        }
+        layout {
+            sequence: 90
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @account
+            column: USER_OWNER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P5_WEBSITE (
+        type: textField
+        label {
+            label: Website
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @account
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @account
+            column: WEBSITE
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button apply-changes (
+        buttonName: APPLY-CHANGES
+        label: Apply Changes
+        layout {
+            sequence: 2
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P5_ACCOUNT_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 4
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+
+        triggerAction cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 1
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P5_ACCOUNT_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 3
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P5_ACCOUNT_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: P5_ACCOUNT_ID
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 166588971
+        }
+    )
+
+    process initialize-form-account (
+        name: Initialize form Account
+        type: formInitialization
+        formRegion: @account
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 1560587702
+        }
+    )
+
+    process process-form-account (
+        name: Process form Account
+        type: formAutoRowProcessing
+        formRegion: @account
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 787941470
+        }
+    )
+
+)
+

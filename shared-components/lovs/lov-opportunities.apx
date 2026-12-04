@@ -1,0 +1,11 @@
+lov lov-opportunities (
+    name: LOV_OPPORTUNITIES
+    source {
+        tableName: CRM_OPPORTUNITIES
+    }
+    columnMapping {
+        return: OPPORTUNITY_ID
+        display: OPPORTUNITY_NAME
+    }
+)
+

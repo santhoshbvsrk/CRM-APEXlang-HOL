@@ -1,0 +1,20 @@
+lov lov-approval-entity-types (
+    name: LOV_APPROVAL_ENTITY_TYPES
+    source {
+        location: staticValues
+    }
+
+    entry order (
+        sequence: 1
+        display: Order
+        return: ORDER
+    )
+
+    entry quote (
+        sequence: 2
+        display: Quote
+        return: QUOTE
+    )
+
+)
+

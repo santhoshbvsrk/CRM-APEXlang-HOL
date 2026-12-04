@@ -1,0 +1,11 @@
+lov lov-branches (
+    name: LOV_BRANCHES
+    source {
+        tableName: CRM_BRANCHES
+    }
+    columnMapping {
+        return: BRANCH_ID
+        display: NAME
+    }
+)
+

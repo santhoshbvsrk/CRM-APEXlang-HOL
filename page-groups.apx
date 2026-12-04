@@ -1,0 +1,70 @@
+pageGroup accounts-and-contacts (
+    name: Accounts and Contacts
+    description {
+        description: Organization and stakeholder management workflows.
+    }
+)
+
+pageGroup administration (
+    name: Administration
+    description {
+        description: Setup, rules, access, users, roles, products, and support pages.
+    }
+)
+
+pageGroup approvals (
+    name: Approvals
+    description {
+        description: Commercial approval queue and action capture workflows.
+    }
+)
+
+pageGroup commercial-transactions (
+    name: Commercial Transactions
+    description {
+        description: Orders, bookings, invoices, payments, and collections.
+    }
+)
+
+pageGroup customer-management (
+    name: Customer Management
+    description {
+        description: Customer master, timeline, contact, and transaction workflows.
+    }
+)
+
+pageGroup dashboards (
+    name: Dashboards
+    description {
+        description: Role-scoped KPI and performance workspaces.
+    }
+)
+
+pageGroup lead-management (
+    name: Lead Management
+    description {
+        description: Lead qualification, history, and conversion workflows.
+    }
+)
+
+pageGroup opportunity-management (
+    name: Opportunity Management
+    description {
+        description: Pipeline, stage, stakeholder, and product workflows.
+    }
+)
+
+pageGroup quote-management (
+    name: Quote Management
+    description {
+        description: Commercial proposal, line, revision, and approval workflows.
+    }
+)
+
+pageGroup sales-work (
+    name: Sales Work
+    description {
+        description: Activity, task, calendar, and follow-up workflows.
+    }
+)
+

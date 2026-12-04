@@ -1,0 +1,576 @@
+page 15 (
+    name: Quote Detail
+    alias: QUOTE-DETAIL
+    title: Quote Detail
+    pageGroup: @quote-management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Uses a compact header and body regions for quote commercial details.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region quote-header (
+        name: Quote Header
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select q.QUOTE_ID as QUOTE_ID
+                     , q.QUOTE_NO as QUOTE_NO
+                     , q.VERSION_NO as VERSION_NO
+                     , q.QUOTE_STATUS_ID as QUOTE_STATUS_ID
+                     , q.TOTAL_AMT as TOTAL_AMT
+                     , q.EXPIRY_DATE as EXPIRY_DATE
+                from CRM_QUOTES q
+                where q.QUOTE_ID = to_number(:P15_QUOTE_ID)
+                ```
+            pageItemsToSubmit: P15_QUOTE_ID
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-left-md
+            ]
+        }
+        comments {
+            comments: Shows only the main quote summary attributes in the header.
+        }
+        componentAppearance {
+            template: @/contextual-info
+            templateOptions: [
+                #DEFAULT#
+                t-ContextualInfo-label--stacked
+            ]
+        }
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 16
+                    items: {
+                        P16_QUOTE_ID: \#QUOTE_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column EXPIRY_DATE (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Expiry Date
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column QUOTE_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column QUOTE_NO (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Quote Number
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column QUOTE_STATUS_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-quote-statuses
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column VERSION_NO (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Version
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+    )
+
+    region quote-history (
+        name: Quote History
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_QUOTE_HISTORY
+            whereClause: QUOTE_ID = to_number(:P15_QUOTE_ID)
+            pageItemsToSubmit: P15_QUOTE_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: CHANGED_ON desc
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows significant quote changes and revision events.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CHANGED_BY_USER_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Changed By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column CHANGED_ON (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Changed On
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column FIELD_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Field
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column NEW_VALUE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: New Value
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column OLD_VALUE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Old Value
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column QUOTE_HIST_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+    )
+
+    region quote-lines (
+        name: Quote Lines
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_QUOTE_LINES
+            whereClause: QUOTE_ID = to_number(:P15_QUOTE_ID)
+            pageItemsToSubmit: P15_QUOTE_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: LINE_NO
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists product and service line items for the selected quote.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column DESCRIPTION (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Description
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column DISCOUNT_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column LINE_AMT (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Line Amount
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column LINE_NO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Line
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+        column PRODUCT_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-products
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column QUANTITY (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Quantity
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+        column QUOTE_LINE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column TAX_AMT (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Tax
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column UNIT_PRICE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Unit Price
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    pageItem P15_QUOTE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @quote-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    dynamicAction dialog-refresh-quote-header (
+        name: Refresh on dialog close Quote Header
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @quote-header
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @quote-header
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-quote-history (
+        name: Refresh on dialog close Quote History
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @quote-history
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @quote-history
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-quote-lines (
+        name: Refresh on dialog close Quote Lines
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @quote-lines
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @quote-lines
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

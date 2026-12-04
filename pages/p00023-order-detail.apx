@@ -1,0 +1,572 @@
+page 23 (
+    name: Order Detail
+    alias: ORDER-DETAIL
+    title: Order Detail
+    pageGroup: @commercial-transactions
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Uses a compact header and body regions for transaction review.
+    }
+
+    region bookings (
+        name: Bookings
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_BOOKINGS
+            whereClause: ORDER_ID = to_number(:P23_ORDER_ID)
+            pageItemsToSubmit: P23_ORDER_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: LINE_NO
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists booking lines for the selected order.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column BOOKING_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column LINE_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Line Amount
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column LINE_NO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Line
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+        column PRICE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Price
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column PRODUCT_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-products
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column PRODUCT_TYPE_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product Type
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-product-types
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column QUANTITY (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Quantity
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region order-header (
+        name: Order Header
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select o.ORDER_ID as ORDER_ID
+                     , o.CUSTOMER_ID as CUSTOMER_ID
+                     , o.ORDER_STATUS_ID as ORDER_STATUS_ID
+                     , o.ORDER_DATE as ORDER_DATE
+                     , o.TOTAL_AMT as TOTAL_AMT
+                from CRM_ORDERS o
+                where o.ORDER_ID = to_number(:P23_ORDER_ID)
+                ```
+            pageItemsToSubmit: P23_ORDER_ID
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-left-md
+            ]
+        }
+        comments {
+            comments: Shows only the main order summary attributes in the header.
+        }
+        componentAppearance {
+            template: @/contextual-info
+            templateOptions: [
+                #DEFAULT#
+                t-ContextualInfo-label--stacked
+            ]
+        }
+
+        column CUSTOMER_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Customer
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customers
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 24
+                    items: {
+                        P24_ORDER_ID: \#ORDER_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ORDER_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column ORDER_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Order Reference
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+        )
+
+        column ORDER_STATUS_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-order-statuses
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region order-invoices (
+        name: Order Invoices
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_INVOICES
+            whereClause: ORDER_ID = to_number(:P23_ORDER_ID)
+            pageItemsToSubmit: P23_ORDER_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: INVOICE_DATE desc
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists invoices generated from the selected order.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column DUE_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Due Date
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column INVOICE_DATE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Invoice Date
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column INVOICE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column INVOICE_NO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Invoice Number
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 26
+                    items: {
+                        P26_INVOICE_ID: \#INVOICE_ID#\
+                    }
+                }
+                linkText: #INVOICE_NO#
+            }
+        )
+
+        column INVOICE_STATUS_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-invoice-statuses
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column OUTSTANDING_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Outstanding Amount
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    pageItem P23_ORDER_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @order-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    dynamicAction dialog-refresh-bookings (
+        name: Refresh on dialog close Bookings
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @bookings
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @bookings
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-order-header (
+        name: Refresh on dialog close Order Header
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @order-header
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @order-header
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-order-invoices (
+        name: Refresh on dialog close Order Invoices
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @order-invoices
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @order-invoices
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

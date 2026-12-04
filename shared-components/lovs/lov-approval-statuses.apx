@@ -1,0 +1,11 @@
+lov lov-approval-statuses (
+    name: LOV_APPROVAL_STATUSES
+    source {
+        tableName: CRM_APPROVAL_STATUSES
+    }
+    columnMapping {
+        return: APPROVAL_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

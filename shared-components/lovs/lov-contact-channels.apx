@@ -1,0 +1,11 @@
+lov lov-contact-channels (
+    name: LOV_CONTACT_CHANNELS
+    source {
+        tableName: CRM_CONTACT_CHANNELS
+    }
+    columnMapping {
+        return: CONTACT_CHANNEL_ID
+        display: DESCRIPTION
+    }
+)
+

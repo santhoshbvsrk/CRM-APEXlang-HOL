@@ -1,0 +1,1377 @@
+page 9 (
+    name: Lead Detail
+    alias: LEAD-DETAIL
+    title: Lead Detail
+    pageGroup: @lead-management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Uses a compact header and body regions for lead history and follow-up review.
+    }
+
+    region account-and-contact-context (
+        name: Account and Contact Context
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.LEAD_ID as LEAD_ID
+                     , l.ACCOUNT_ID as ACCOUNT_ID
+                     , a.NAME as ACCOUNT_NAME
+                     , l.CONTACT_ID as CONTACT_ID
+                     , c.NAME as CONTACT_NAME
+                     , c.EMAIL as EMAIL
+                     , c.PHONE as PHONE
+                     , c.DESIGNATION as DESIGNATION
+                     , c.PREFERRED_CHANNEL_ID as PREFERRED_CHANNEL_ID
+                     , c.PREFERRED_CONTACT_WINDOW as PREFERRED_CONTACT_WINDOW
+                from CRM_LEADS l
+                left join CRM_ACCOUNTS a
+                    on a.ACCOUNT_ID = l.ACCOUNT_ID
+                left join CRM_CONTACTS c
+                    on c.CONTACT_ID = l.CONTACT_ID
+                where l.LEAD_ID = to_number(:P9_LEAD_ID)
+                ```
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows linked organization and primary contact details for the selected lead.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Account
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column ACCOUNT_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column CONTACT_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Contact
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contacts
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column CONTACT_NAME (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Contact Name
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column DESIGNATION (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Job Title
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column EMAIL (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Email
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column LEAD_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column PHONE (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Phone
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column PREFERRED_CHANNEL_ID (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Preferred Channel
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contact-channels
+            }
+            layout {
+                sequence: 90
+            }
+        )
+
+        column PREFERRED_CONTACT_WINDOW (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Preferred Contact Window
+            }
+            layout {
+                sequence: 100
+            }
+        )
+
+    )
+
+    region activities-and-follow-ups (
+        name: Activities and Follow-Ups
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.ACTIVITY_ID as ACTIVITY_ID
+                     , a.SUBJECT as SUBJECT
+                     , a.ACTIVITY_TYPE_ID as ACTIVITY_TYPE_ID
+                     , a.ACTIVITY_STATUS_ID as ACTIVITY_STATUS_ID
+                     , a.ACTIVITY_OUTCOME_ID as ACTIVITY_OUTCOME_ID
+                     , a.ASSIGNED_USER_ID as ASSIGNED_USER_ID
+                     , a.DUE_ON as DUE_ON
+                     , a.REMINDER_ON as REMINDER_ON
+                     , a.COMPLETED_ON as COMPLETED_ON
+                     , a.DETAIL as DETAIL
+                from CRM_ACTIVITIES a
+                join CRM_ACTIVITY_RELATIONS ar
+                    on ar.ACTIVITY_ID = a.ACTIVITY_ID
+                where ar.RELATED_ENTITY_TYPE = 'LEAD'
+                  and ar.RELATED_ENTITY_ID = to_number(:P9_LEAD_ID)
+                order by a.DUE_ON desc
+                ```
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists linked sales activities, reminders, outcomes, and completion status for the selected lead.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACTIVITY_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column ACTIVITY_OUTCOME_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Outcome
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-activity-outcomes
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column ACTIVITY_STATUS_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-activity-statuses
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column ACTIVITY_TYPE_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Type
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-activity-types
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column ASSIGNED_USER_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Assigned User
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column COMPLETED_ON (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Completed On
+            }
+            layout {
+                sequence: 100
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 21
+                    items: {
+                        P21_ACTIVITY_ID: \#ACTIVITY_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column DETAIL (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Detail
+            }
+            layout {
+                sequence: 110
+            }
+        )
+
+        column DUE_ON (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Due On
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column REMINDER_ON (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Reminder On
+            }
+            layout {
+                sequence: 90
+            }
+        )
+
+        column SUBJECT (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Subject
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region conversion-context (
+        name: Conversion Context
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.LEAD_ID as LEAD_ID
+                     , l.CONVERTED_OPPORTUNITY_ID as CONVERTED_OPPORTUNITY_ID
+                     , o.OPPORTUNITY_CODE as OPPORTUNITY_CODE
+                     , o.OPPORTUNITY_NAME as OPPORTUNITY_NAME
+                     , l.CONVERTED_CUSTOMER_ID as CONVERTED_CUSTOMER_ID
+                     , c.CUSTOMER_CODE as CUSTOMER_CODE
+                     , c.NAME as CUSTOMER_NAME
+                from CRM_LEADS l
+                left join CRM_OPPORTUNITIES o
+                    on o.OPPORTUNITY_ID = l.CONVERTED_OPPORTUNITY_ID
+                left join CRM_CUSTOMERS c
+                    on c.CUSTOMER_ID = l.CONVERTED_CUSTOMER_ID
+                where l.LEAD_ID = to_number(:P9_LEAD_ID)
+                  and (l.CONVERTED_OPPORTUNITY_ID is not null
+                       or l.CONVERTED_CUSTOMER_ID is not null)
+                ```
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows converted opportunity and customer references when the selected lead has converted.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CONVERTED_CUSTOMER_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Converted Customer
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customers
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column CONVERTED_OPPORTUNITY_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Converted Opportunity
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-opportunities
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column CUSTOMER_CODE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Customer Code
+            }
+            layout {
+                sequence: 60
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_CUSTOMER_ID: \#CONVERTED_CUSTOMER_ID#\
+                    }
+                }
+                linkText: #CUSTOMER_CODE#
+            }
+        )
+
+        column CUSTOMER_NAME (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Customer Name
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column LEAD_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column OPPORTUNITY_CODE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Opportunity Code
+            }
+            layout {
+                sequence: 30
+            }
+            link {
+                target: {
+                    page: 12
+                    items: {
+                        P12_OPPORTUNITY_ID: \#CONVERTED_OPPORTUNITY_ID#\
+                    }
+                }
+                linkText: #OPPORTUNITY_CODE#
+            }
+        )
+
+        column OPPORTUNITY_NAME (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Opportunity Name
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+    )
+
+    region lead-details (
+        name: Lead Details
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.LEAD_ID as LEAD_ID
+                     , l.LEAD_SOURCE_ID as LEAD_SOURCE_ID
+                     , l.USER_OWNER_ID as USER_OWNER_ID
+                     , l.BRANCH_ID as BRANCH_ID
+                     , l.CITY as CITY
+                     , l.STATE as STATE
+                     , l.BUDGET_AMT as BUDGET_AMT
+                     , l.EXPECTED_VALUE_AMT as EXPECTED_VALUE_AMT
+                     , l.NEXT_ACTION_DATE as NEXT_ACTION_DATE
+                     , l.STATUS_DATE as STATUS_DATE
+                     , l.DETAILS as DETAILS
+                from CRM_LEADS l
+                where l.LEAD_ID = to_number(:P9_LEAD_ID)
+                ```
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows operational lead attributes that do not belong in the compact header.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column BRANCH_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Branch
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-branches
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column BUDGET_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Budget
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column CITY (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: City
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column DETAILS (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Lead Notes
+            }
+            layout {
+                sequence: 110
+            }
+        )
+
+        column EXPECTED_VALUE_AMT (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Expected Value
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column LEAD_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column LEAD_SOURCE_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Source
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-sources
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column NEXT_ACTION_DATE (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Next Action Date
+            }
+            layout {
+                sequence: 90
+            }
+        )
+
+        column STATE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: State
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column STATUS_DATE (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Status Date
+            }
+            layout {
+                sequence: 100
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region lead-header (
+        name: Lead Header
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.LEAD_ID as LEAD_ID
+                     , l.LEAD_CODE as LEAD_CODE
+                     , l.LEAD_SUBJECT as LEAD_SUBJECT
+                     , l.LEAD_STATE_ID as LEAD_STATE_ID
+                     , l.LEAD_TYPE_ID as LEAD_TYPE_ID
+                     , l.EXPECTED_VALUE_AMT as EXPECTED_VALUE_AMT
+                from CRM_LEADS l
+                where l.LEAD_ID = to_number(:P9_LEAD_ID)
+                ```
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-left-md
+            ]
+        }
+        comments {
+            comments: Shows only the main lead summary attributes in the header.
+        }
+        componentAppearance {
+            template: @/contextual-info
+            templateOptions: [
+                #DEFAULT#
+                t-ContextualInfo-label--stacked
+            ]
+        }
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 10
+                    items: {
+                        P10_LEAD_ID: \#LEAD_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column EXPECTED_VALUE_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Expected Value
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column LEAD_CODE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Lead Code
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column LEAD_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column LEAD_STATE_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-states
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column LEAD_SUBJECT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Lead Subject
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column LEAD_TYPE_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Rating
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-types
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+    )
+
+    region lead-history (
+        name: Lead History
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_LEAD_HISTORY
+            whereClause: LEAD_ID = to_number(:P9_LEAD_ID)
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: CHANGED_ON desc
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows field-level changes for the selected lead.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CHANGED_BY_USER_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Changed By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column CHANGED_ON (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Changed On
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column FIELD_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Field
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column LEAD_HIST_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column NEW_VALUE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: New Value
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column OLD_VALUE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Old Value
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region qualification-and-follow-up (
+        name: Qualification and Follow-Up
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select l.LEAD_ID as LEAD_ID
+                     , l.QUALIFICATION_SUMMARY as QUALIFICATION_SUMMARY
+                     , l.DETAILS as DETAILS
+                     , l.LEAD_DISQUAL_REASON_ID as LEAD_DISQUAL_REASON_ID
+                     , l.NEXT_ACTION_DATE as NEXT_ACTION_DATE
+                     , l.STATUS_DATE as STATUS_DATE
+                from CRM_LEADS l
+                where l.LEAD_ID = to_number(:P9_LEAD_ID)
+                ```
+            pageItemsToSubmit: P9_LEAD_ID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows qualification notes, disqualification reason, and next-step timing for the selected lead.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column DETAILS (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Need Description
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column LEAD_DISQUAL_REASON_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Disqualification Reason
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-disqualification-reasons
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column LEAD_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column NEXT_ACTION_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Next Action Date
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column QUALIFICATION_SUMMARY (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Qualification Summary
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column STATUS_DATE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Status Date
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+    )
+
+    pageItem P9_LEAD_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @lead-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    dynamicAction dialog-refresh-account-and-contact-context (
+        name: Refresh on dialog close Account and Contact Context
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @account-and-contact-context
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @account-and-contact-context
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-activities-and-follow-ups (
+        name: Refresh on dialog close Activities and Follow-Ups
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @activities-and-follow-ups
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @activities-and-follow-ups
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-conversion-context (
+        name: Refresh on dialog close Conversion Context
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @conversion-context
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @conversion-context
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-lead-details (
+        name: Refresh on dialog close Lead Details
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @lead-details
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @lead-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-lead-header (
+        name: Refresh on dialog close Lead Header
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @lead-header
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @lead-header
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-lead-history (
+        name: Refresh on dialog close Lead History
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @lead-history
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @lead-history
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-qualification-and-follow-up (
+        name: Refresh on dialog close Qualification and Follow-Up
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @qualification-and-follow-up
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @qualification-and-follow-up
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

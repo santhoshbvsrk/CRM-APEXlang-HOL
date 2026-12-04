@@ -1,0 +1,11 @@
+lov lov-lead-types (
+    name: LOV_LEAD_TYPES
+    source {
+        tableName: CRM_LEAD_TYPES
+    }
+    columnMapping {
+        return: LEAD_TYPE_ID
+        display: DESCRIPTION
+    }
+)
+

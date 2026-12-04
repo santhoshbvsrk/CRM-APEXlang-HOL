@@ -1,0 +1,420 @@
+page 2 (
+    name: Executive Sales Dashboard
+    alias: EXECUTIVE-SALES-DASHBOARD
+    title: Executive Sales Dashboard
+    pageGroup: @dashboards
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Summarizes pipeline, conversion, collections, and performance for leadership review.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region collections-by-status (
+        name: Collections by Status
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Charts outstanding invoice exposure by collection status.
+        }
+        chart {
+            type: donut
+        }
+        title {
+            title: Collections by Status
+        }
+        legend {
+            show: false
+        }
+
+        series collections-by-status (
+            name: Collections by Status
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select s.DESCRIPTION as LABEL
+                         , nvl(sum(i.OUTSTANDING_AMT), 0) as VALUE
+                    from CRM_INVOICES i
+                    join CRM_INVOICE_STATUSES s
+                        on s.INVOICE_STATUS_ID = i.INVOICE_STATUS_ID
+                    group by s.DESCRIPTION
+                    order by VALUE desc
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+        )
+
+    )
+
+    region lead-volume (
+        name: name: Lead Volume
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select count(l.LEAD_ID) as METRIC
+                from CRM_LEADS l
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Counts captured leads for demand review.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Lead Count
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: All captured leads
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-filter
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+    )
+
+    region opportunity-value (
+        name: name: Opportunity Value
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(o.VALUE_AMT), 0) as METRIC
+                from CRM_OPPORTUNITIES o
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows total opportunity value for pipeline review.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Opportunity Value
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Total pipeline value
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region opportunity-value-by-stage (
+        name: Opportunity Value by Stage
+        type: chart
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Charts opportunity value by lifecycle stage.
+        }
+        title {
+            title: Opportunity Value by Stage
+        }
+        legend {
+            show: false
+        }
+
+        series opportunity-value-by-stage (
+            name: Opportunity Value by Stage
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select s.DESCRIPTION as LABEL
+                         , nvl(sum(o.VALUE_AMT), 0) as VALUE
+                    from CRM_OPPORTUNITIES o
+                    join CRM_OPPORTUNITY_STAGES s
+                        on s.OPPORTUNITY_STAGE_ID = o.OPPORTUNITY_STAGE_ID
+                    group by s.DESCRIPTION, s.SEQ_NO
+                    order by s.SEQ_NO
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region outstanding-collections (
+        name: name: Outstanding Collections
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(i.OUTSTANDING_AMT), 0) as METRIC
+                from CRM_INVOICES i
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows open invoice balance for collection governance.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Outstanding Amount
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Open invoice balance
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-credit-card
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region quote-value (
+        name: name: Quote Value
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(q.TOTAL_AMT), 0) as METRIC
+                from CRM_QUOTES q
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows total quoted value for proposal review.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Quote Value
+            metric: &METRIC.
+            metricCssClasses: u-text-subheading-md
+            meta: Total quote value
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-file-text-o
+            size: medium
+            position: inline
+        }
+
+        column METRIC (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: METRIC
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,170 @@
+page 33 (
+    name: Duplicate Match Rules
+    alias: DUPLICATE-MATCH-RULES
+    title: Duplicate Match Rules
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists duplicate matching thresholds for data-quality review.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region duplicate-match-rules (
+        name: Duplicate Match Rules
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_DUPLICATE_MATCH_RULES
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: ENTITY_NAME, RULE_NAME
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists duplicate matching thresholds for data-quality review.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ENTITY_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Entity
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column MATCH_ATTRIBUTES (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Match Attributes
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column MATCH_RULE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column RULE_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Rule Name
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column THRESHOLD_PCT (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Threshold Percent
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 990D00
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-duplicate-match-rules (
+        name: Refresh on dialog close Duplicate Match Rules
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @duplicate-match-rules
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @duplicate-match-rules
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

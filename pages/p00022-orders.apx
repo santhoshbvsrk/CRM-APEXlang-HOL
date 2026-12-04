@@ -1,0 +1,290 @@
+page 22 (
+    name: Orders
+    alias: ORDERS
+    title: Orders
+    pageGroup: @commercial-transactions
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists orders with order reference as the clickable detail reference.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region orders (
+        name: Orders
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ORDERS
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: ORDER_DATE desc
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Reports order headers and links order reference to the detail page.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column APPROVAL_STATUS_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approval Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-approval-statuses
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column CUSTOMER_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Customer
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customers
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column DELIVERY_DATE (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Delivery Date
+            }
+            layout {
+                sequence: 90
+            }
+        )
+
+        column ORDER_DATE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column ORDER_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Order Reference
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: 23
+                    items: {
+                        P23_ORDER_ID: \#ORDER_ID#\
+                    }
+                }
+                linkText: #ORDER_ID#
+            }
+        )
+
+        column ORDER_SOURCE_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Source
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-order-sources
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column ORDER_STATUS_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-order-statuses
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column QUOTE_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Quote
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-quotes
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column USER_SALES_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sales User
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+    )
+
+    button new-order (
+        buttonName: NEW-ORDER
+        label: New Order
+        layout {
+            sequence: 1
+            region: @orders
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 24
+            }
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    dynamicAction dialog-refresh-orders (
+        name: Refresh on dialog close Orders
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @orders
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @orders
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

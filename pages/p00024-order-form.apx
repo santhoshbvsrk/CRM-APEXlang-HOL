@@ -1,0 +1,523 @@
+page 24 (
+    name: Order Form
+    alias: ORDER-FORM
+    title: Order Form
+    pageGroup: @commercial-transactions
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Maintains order customer, quote, source, sales owner, status, approval, dates, and amount.
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region order (
+        name: Order
+        type: form
+        source {
+            location: localDatabase
+            tableName: CRM_ORDERS
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        comments {
+            comments: Maintains one order record from CRM workflows.
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P24_APPROVAL_STATUS_ID (
+        type: selectList
+        label {
+            label: Approval Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-approval-statuses
+        }
+        layout {
+            sequence: 70
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @order
+            column: APPROVAL_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_CUSTOMER_ID (
+        type: selectList
+        label {
+            label: Customer
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-customers
+        }
+        layout {
+            sequence: 20
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @order
+            column: CUSTOMER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_DELIVERY_DATE (
+        type: datePicker
+        label {
+            label: Delivery Date
+            alignment: right
+        }
+        layout {
+            sequence: 90
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @order
+            column: DELIVERY_DATE
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_ORDER_DATE (
+        type: datePicker
+        label {
+            label: Order Date
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @order
+            column: ORDER_DATE
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_ORDER_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @order
+            slot: regionBody
+        }
+        source {
+            formRegion: @order
+            column: ORDER_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_ORDER_SOURCE_ID (
+        type: selectList
+        label {
+            label: Order Source
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-order-sources
+        }
+        layout {
+            sequence: 40
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @order
+            column: ORDER_SOURCE_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_ORDER_STATUS_ID (
+        type: selectList
+        label {
+            label: Order Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-order-statuses
+        }
+        layout {
+            sequence: 60
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @order
+            column: ORDER_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_QUOTE_ID (
+        type: selectList
+        label {
+            label: Quote
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-quotes
+        }
+        layout {
+            sequence: 30
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @order
+            column: QUOTE_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_TOTAL_AMT (
+        type: numberField
+        label {
+            label: Total Amount
+            alignment: right
+        }
+        layout {
+            sequence: 100
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 32
+        }
+        source {
+            formRegion: @order
+            column: TOTAL_AMT
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_USER_SALES_ID (
+        type: selectList
+        label {
+            label: Sales User
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users
+        }
+        layout {
+            sequence: 50
+            region: @order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @order
+            column: USER_SALES_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button apply-changes (
+        buttonName: APPLY-CHANGES
+        label: Apply Changes
+        layout {
+            sequence: 2
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P24_ORDER_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 4
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+
+        triggerAction cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 1
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P24_ORDER_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 3
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P24_ORDER_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: P24_ORDER_ID
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 135235972
+        }
+    )
+
+    process initialize-form-order (
+        name: Initialize form Order
+        type: formInitialization
+        formRegion: @order
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 1576419369
+        }
+    )
+
+    process process-form-order (
+        name: Process form Order
+        type: formAutoRowProcessing
+        formRegion: @order
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 608797707
+        }
+    )
+
+)
+

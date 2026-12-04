@@ -1,0 +1,11 @@
+lov lov-order-statuses (
+    name: LOV_ORDER_STATUSES
+    source {
+        tableName: CRM_ORDER_STATUSES
+    }
+    columnMapping {
+        return: ORDER_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

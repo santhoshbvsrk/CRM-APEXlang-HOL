@@ -1,0 +1,11 @@
+lov lov-leads (
+    name: LOV_LEADS
+    source {
+        tableName: CRM_LEADS
+    }
+    columnMapping {
+        return: LEAD_ID
+        display: LEAD_SUBJECT
+    }
+)
+

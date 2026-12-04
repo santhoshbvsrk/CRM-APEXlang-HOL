@@ -1,0 +1,682 @@
+page 1 (
+    name: CRM Home Dashboard
+    alias: CRM-HOME-DASHBOARD
+    title: CRM Home Dashboard
+    pageGroup: @dashboards
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Gives every authenticated CRM role an accessible performance landing page while preserving navigation only to pages their role can open.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region collection-exposure-kpi (
+        name: name: Collection Exposure KPI
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(i.OUTSTANDING_AMT), 0) as OUTSTANDING_AMT
+                from CRM_INVOICES i
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Highlights open receivables for collection governance.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Outstanding Amount
+            metric: &OUTSTANDING_AMT.
+            metricCssClasses: u-text-subheading-md
+            meta: Outstanding receivables
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-credit-card
+            style: subtle
+            size: medium
+            position: inline
+        }
+
+        column OUTSTANDING_AMT (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: OUTSTANDING_AMT
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region conversion-kpi (
+        name: name: Conversion KPI
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select case
+                         when count(l.LEAD_ID) = 0 then 0
+                         else round(
+                           100 * sum(case
+                                       when l.CONVERTED_OPPORTUNITY_ID is not null
+                                         or l.CONVERTED_CUSTOMER_ID is not null
+                                       then 1
+                                       else 0
+                                     end) / count(l.LEAD_ID),
+                           2
+                         )
+                       end as CONVERSION_RATE_PCT
+                from CRM_LEADS l
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Shows lead-to-opportunity or customer conversion for the user's authorized CRM scope.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Conversion Rate
+            metric: &CONVERSION_RATE_PCT.
+            metricCssClasses: u-text-subheading-md
+            meta: Lead conversion rate
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            style: subtle
+            size: medium
+            position: inline
+        }
+
+        column CONVERSION_RATE_PCT (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: CONVERSION_RATE_PCT
+                dataType: number
+            }
+            appearance {
+                formatMask: 990D00
+            }
+        )
+
+    )
+
+    region forecast-by-category (
+        name: Forecast by Category
+        type: chart
+        layout {
+            sequence: 70
+            slot: body
+            columnSpan: 6
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Compares current-period forecast amounts across forecast categories.
+        }
+        title {
+            title: Forecast by Category
+        }
+        legend {
+            show: false
+        }
+
+        series forecast-by-category (
+            name: Forecast by Category
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select fc.DESCRIPTION as LABEL
+                         , nvl(sum(f.FORECAST_AMT), 0) as VALUE
+                    from CRM_FORECASTS f
+                    join CRM_FORECAST_CATEGORIES fc
+                        on fc.FORECAST_CATEGORY_ID = f.FORECAST_CATEGORY_ID
+                    where trunc(sysdate) between f.PERIOD_START_DATE and f.PERIOD_END_DATE
+                    group by fc.DESCRIPTION, fc.SEQ_NO
+                    order by fc.SEQ_NO
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region largest-open-opportunities (
+        name: Largest Open Opportunities
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select o.OPPORTUNITY_ID as OPPORTUNITY_ID
+                     , o.OPPORTUNITY_NAME as OPPORTUNITY_NAME
+                     , a.NAME as ACCOUNT_NAME
+                     , s.DESCRIPTION as OPPORTUNITY_STAGE
+                     , u.USERNAME as OWNER_USERNAME
+                     , o.VALUE_AMT as VALUE_AMT
+                     , o.EXPECTED_CLOSE_DATE as EXPECTED_CLOSE_DATE
+                from CRM_OPPORTUNITIES o
+                join CRM_ACCOUNTS a
+                    on a.ACCOUNT_ID = o.ACCOUNT_ID
+                join CRM_OPPORTUNITY_STAGES s
+                    on s.OPPORTUNITY_STAGE_ID = o.OPPORTUNITY_STAGE_ID
+                join CRM_USERS u
+                    on u.USER_ID = o.USER_OWNER_ID
+                where o.CLOSED_DATE is null
+                order by o.VALUE_AMT desc nulls last
+                fetch first 10 rows only
+                ```
+        }
+        layout {
+            sequence: 80
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists the largest active opportunities for immediate pipeline review and drill-down.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Account
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column EXPECTED_CLOSE_DATE (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Expected Close
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column OPPORTUNITY_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column OPPORTUNITY_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Opportunity
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 12
+                    items: {
+                        P12_OPPORTUNITY_ID: \#OPPORTUNITY_ID#\
+                    }
+                }
+                linkText: #OPPORTUNITY_NAME#
+            }
+        )
+
+        column OPPORTUNITY_STAGE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Stage
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column OWNER_USERNAME (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Owner
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column VALUE_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region lead-coverage-kpi (
+        name: name: Lead Coverage KPI
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select count(l.LEAD_ID) as LEAD_COUNT
+                from CRM_LEADS l
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Summarizes captured leads for the user's authorized CRM scope.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Lead Count
+            metric: &LEAD_COUNT.
+            metricCssClasses: u-text-subheading-md
+            meta: Total captured leads
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-users
+            style: subtle
+            size: medium
+            position: inline
+        }
+
+        column LEAD_COUNT (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: LEAD_COUNT
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+    )
+
+    region lead-source-performance (
+        name: Lead Source Performance
+        type: chart
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Breaks lead intake by acquisition source for demand review.
+        }
+        chart {
+            type: donut
+        }
+        title {
+            title: Lead Source Performance
+        }
+        legend {
+            show: false
+        }
+
+        series lead-source-performance (
+            name: Lead Source Performance
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select nvl(src.DESCRIPTION, 'Unassigned') as LABEL
+                         , count(l.LEAD_ID) as VALUE
+                    from CRM_LEADS l
+                    left join CRM_LEAD_SOURCES src
+                        on src.LEAD_SOURCE_ID = l.LEAD_SOURCE_ID
+                    group by src.DESCRIPTION
+                    order by VALUE desc
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+        )
+
+    )
+
+    region pipeline-by-stage (
+        name: Pipeline by Stage
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+            ]
+        }
+        comments {
+            comments: Compares open opportunity value across lifecycle stages.
+        }
+        title {
+            title: Pipeline by Stage
+        }
+        legend {
+            show: false
+        }
+
+        series pipeline-by-stage (
+            name: Pipeline by Stage
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select s.DESCRIPTION as LABEL
+                         , nvl(sum(o.VALUE_AMT), 0) as VALUE
+                    from CRM_OPPORTUNITIES o
+                    join CRM_OPPORTUNITY_STAGES s
+                        on s.OPPORTUNITY_STAGE_ID = o.OPPORTUNITY_STAGE_ID
+                    where o.CLOSED_DATE is null
+                    group by s.DESCRIPTION, s.SEQ_NO
+                    order by s.SEQ_NO
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region pipeline-value-kpi (
+        name: name: Pipeline Value KPI
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nvl(sum(o.VALUE_AMT), 0) as PIPELINE_VALUE_AMT
+                from CRM_OPPORTUNITIES o
+                where o.CLOSED_DATE is null
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        comments {
+            comments: Totals open opportunity value for the user's authorized CRM scope.
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            title: Pipeline Value
+            metric: &PIPELINE_VALUE_AMT.
+            metricCssClasses: u-text-subheading-md
+            meta: Open opportunity value
+            layout: stacked
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: fa-bar-chart
+            style: subtle
+            size: medium
+            position: inline
+        }
+
+        column PIPELINE_VALUE_AMT (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: PIPELINE_VALUE_AMT
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-largest-open-opportunities (
+        name: Refresh on dialog close Largest Open Opportunities
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @largest-open-opportunities
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @largest-open-opportunities
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

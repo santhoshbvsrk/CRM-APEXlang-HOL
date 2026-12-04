@@ -1,0 +1,71 @@
+authorization administrator (
+    name: Administrator
+    type: isInRoleOrGroup
+    settings {
+        names: Administrator
+    }
+)
+
+authorization administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president (
+    name: Administrator or Branch Sales Manager or Chief Sales Officer or Regional Vice President
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Administrator
+            Branch Sales Manager
+            Chief Sales Officer
+            Regional Vice President
+        ]
+    }
+)
+
+authorization administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative (
+    name: Administrator or Branch Sales Manager or Chief Sales Officer or Regional Vice President or Sales Representative
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Administrator
+            Branch Sales Manager
+            Chief Sales Officer
+            Regional Vice President
+            Sales Representative
+        ]
+    }
+)
+
+authorization administrator-or-branch-sales-manager-or-regional-vice-president (
+    name: Administrator or Branch Sales Manager or Regional Vice President
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Administrator
+            Branch Sales Manager
+            Regional Vice President
+        ]
+    }
+)
+
+authorization administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative (
+    name: Administrator or Branch Sales Manager or Regional Vice President or Sales Representative
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Administrator
+            Branch Sales Manager
+            Regional Vice President
+            Sales Representative
+        ]
+    }
+)
+
+authorization administrator-or-sales-representative (
+    name: Administrator or Sales Representative
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Administrator
+            Sales Representative
+        ]
+    }
+)
+

@@ -1,0 +1,11 @@
+lov lov-invoice-statuses (
+    name: LOV_INVOICE_STATUSES
+    source {
+        tableName: CRM_INVOICE_STATUSES
+    }
+    columnMapping {
+        return: INVOICE_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

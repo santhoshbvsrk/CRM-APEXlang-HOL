@@ -1,0 +1,11 @@
+lov lov-industries (
+    name: LOV_INDUSTRIES
+    source {
+        tableName: CRM_INDUSTRIES
+    }
+    columnMapping {
+        return: INDUSTRY_ID
+        display: NAME
+    }
+)
+

@@ -1,0 +1,11 @@
+lov lov-product-types (
+    name: LOV_PRODUCT_TYPES
+    source {
+        tableName: CRM_PRODUCT_TYPES
+    }
+    columnMapping {
+        return: PRODUCT_TYPE_ID
+        display: NAME
+    }
+)
+

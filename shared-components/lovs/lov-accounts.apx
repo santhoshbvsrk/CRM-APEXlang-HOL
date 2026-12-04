@@ -1,0 +1,11 @@
+lov lov-accounts (
+    name: LOV_ACCOUNTS
+    source {
+        tableName: CRM_ACCOUNTS
+    }
+    columnMapping {
+        return: ACCOUNT_ID
+        display: NAME
+    }
+)
+

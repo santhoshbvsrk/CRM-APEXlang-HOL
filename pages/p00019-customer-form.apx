@@ -1,0 +1,570 @@
+page 19 (
+    name: Customer Form
+    alias: CUSTOMER-FORM
+    title: Customer Form
+    pageGroup: @customer-management
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Maintains customer ownership, billing, shipping, status, and priority fields.
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region customer (
+        name: Customer
+        type: form
+        source {
+            location: localDatabase
+            tableName: CRM_CUSTOMERS
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        comments {
+            comments: Maintains one customer record from CRM workflows.
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P19_ACCOUNT_ID (
+        type: selectList
+        label {
+            label: Account
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 20
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @customer
+            column: ACCOUNT_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_BILLING_ADDRESS (
+        type: textarea
+        label {
+            label: Billing Address
+            alignment: right
+        }
+        layout {
+            sequence: 110
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @customer
+            column: BILLING_ADDRESS
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_BRANCH_ID (
+        type: selectList
+        label {
+            label: Branch
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-branches
+        }
+        layout {
+            sequence: 70
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer
+            column: BRANCH_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_CUSTOMER_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @customer
+            slot: regionBody
+        }
+        source {
+            formRegion: @customer
+            column: CUSTOMER_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_CUSTOMER_PRIORITY_ID (
+        type: selectList
+        label {
+            label: Priority
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-customer-priorities
+        }
+        layout {
+            sequence: 100
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer
+            column: CUSTOMER_PRIORITY_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_CUSTOMER_STATUS_ID (
+        type: selectList
+        label {
+            label: Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-customer-statuses
+        }
+        layout {
+            sequence: 90
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer
+            column: CUSTOMER_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_INDUSTRY_ID (
+        type: selectList
+        label {
+            label: Industry
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-industries
+        }
+        layout {
+            sequence: 50
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer
+            column: INDUSTRY_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_NAME (
+        type: textField
+        label {
+            label: Customer Name
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @customer
+            column: NAME
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_PRIMARY_CONTACT_ID (
+        type: selectList
+        label {
+            label: Primary Contact
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-contacts
+        }
+        layout {
+            sequence: 30
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer
+            column: PRIMARY_CONTACT_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_SHIPPING_ADDRESS (
+        type: textarea
+        label {
+            label: Shipping Address
+            alignment: right
+        }
+        layout {
+            sequence: 120
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @customer
+            column: SHIPPING_ADDRESS
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_USER_OWNER_ID (
+        type: selectList
+        label {
+            label: Owner
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users
+        }
+        layout {
+            sequence: 80
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer
+            column: USER_OWNER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P19_WEBSITE (
+        type: textField
+        label {
+            label: Website
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @customer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @customer
+            column: WEBSITE
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button apply-changes (
+        buttonName: APPLY-CHANGES
+        label: Apply Changes
+        layout {
+            sequence: 2
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P19_CUSTOMER_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 4
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+
+        triggerAction cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 1
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P19_CUSTOMER_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 3
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P19_CUSTOMER_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: P19_CUSTOMER_ID
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 912080069
+        }
+    )
+
+    process initialize-form-customer (
+        name: Initialize form Customer
+        type: formInitialization
+        formRegion: @customer
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 1075522702
+        }
+    )
+
+    process process-form-customer (
+        name: Process form Customer
+        type: formAutoRowProcessing
+        formRegion: @customer
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 1227366406
+        }
+    )
+
+)
+

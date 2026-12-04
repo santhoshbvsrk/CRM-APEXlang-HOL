@@ -1,0 +1,11 @@
+lov lov-quote-statuses (
+    name: LOV_QUOTE_STATUSES
+    source {
+        tableName: CRM_QUOTE_STATUSES
+    }
+    columnMapping {
+        return: QUOTE_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

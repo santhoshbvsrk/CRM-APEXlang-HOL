@@ -1,0 +1,11 @@
+lov lov-roles (
+    name: LOV_ROLES
+    source {
+        tableName: CRM_ROLES
+    }
+    columnMapping {
+        return: ROLE_ID
+        display: NAME
+    }
+)
+

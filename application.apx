@@ -1,0 +1,49 @@
+app VISION-CRM (
+    name: Vision CRM
+    genAI {
+        service: @ocigenai
+    }
+    logo {
+        type: text
+        text: Vision CRM
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            t-TreeNav--styleA
+            js-navCollapsed--hidden
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+    }
+    authentication {
+        scheme: @oracle-apex-accounts
+    }
+    authorization {
+        scheme: mustNotBePublicUser
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Vision CRM
+        }
+    )
+
+)
+

@@ -1,0 +1,11 @@
+lov lov-order-sources (
+    name: LOV_ORDER_SOURCES
+    source {
+        tableName: CRM_ORDER_SOURCES
+    }
+    columnMapping {
+        return: ORDER_SOURCE_ID
+        display: DESCRIPTION
+    }
+)
+

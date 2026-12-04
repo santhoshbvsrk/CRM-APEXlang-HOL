@@ -1,0 +1,11 @@
+lov lov-contacts (
+    name: LOV_CONTACTS
+    source {
+        tableName: CRM_CONTACTS
+    }
+    columnMapping {
+        return: CONTACT_ID
+        display: NAME
+    }
+)
+

@@ -1,0 +1,251 @@
+page 3 (
+    name: Accounts
+    alias: ACCOUNTS
+    title: Accounts
+    pageGroup: @accounts-and-contacts
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists accounts with ownership, branch, industry, and relationship status context.
+    }
+
+    region accounts (
+        name: Accounts
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ACCOUNTS
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: NAME
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Reports organization records with account name as the clickable detail reference.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ACCOUNT_RELATIONSHIP_STATUS_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Relationship Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-account-relationship-statuses
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column BRANCH_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Branch
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-branches
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column CITY (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: City
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column INDUSTRY_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Industry
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-industries
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 4
+                    items: {
+                        P4_ACCOUNT_ID: \#ACCOUNT_ID#\
+                    }
+                }
+                linkText: #NAME#
+            }
+        )
+
+        column STATE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: State
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button new-account (
+        buttonName: NEW-ACCOUNT
+        label: New Account
+        layout {
+            sequence: 1
+            region: @accounts
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 5
+            }
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    dynamicAction dialog-refresh-accounts (
+        name: Refresh on dialog close Accounts
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @accounts
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @accounts
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

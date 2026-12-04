@@ -1,0 +1,383 @@
+page 28 (
+    name: Approval Queue
+    alias: APPROVAL-QUEUE
+    title: Approval Queue
+    pageGroup: @approvals
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists approval candidates and routes approvers to action capture forms.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region order-approval-queue (
+        name: Order Approval Queue
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ORDERS
+            whereClause: APPROVAL_STATUS_ID is not null
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: ORDER_DATE
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists orders with approval status for branch and regional review.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column APPROVAL_STATUS_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approval Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-approval-statuses
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column CUSTOMER_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Customer
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customers
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column ORDER_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column ORDER_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Order Reference
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: 29
+                    items: {
+                        P29_ORDER_ID: \#ORDER_ID#\
+                    }
+                }
+                linkText: #ORDER_ID#
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column USER_SALES_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sales User
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region quote-approval-queue (
+        name: Quote Approval Queue
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_QUOTES
+            whereClause: APPROVAL_STATUS_ID is not null
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: QUOTE_DATE
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists quotes with approval status for commercial review.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Account
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column APPROVAL_STATUS_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approval Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-approval-statuses
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column QUOTE_DATE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Quote Date
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column QUOTE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column QUOTE_NO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Quote Number
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 29
+                    items: {
+                        P29_QUOTE_ID: \#QUOTE_ID#\
+                    }
+                }
+                linkText: #QUOTE_NO#
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-order-approval-queue (
+        name: Refresh on dialog close Order Approval Queue
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @order-approval-queue
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @order-approval-queue
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-quote-approval-queue (
+        name: Refresh on dialog close Quote Approval Queue
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @quote-approval-queue
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @quote-approval-queue
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

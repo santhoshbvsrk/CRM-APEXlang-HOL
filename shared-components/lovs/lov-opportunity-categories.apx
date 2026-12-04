@@ -1,0 +1,11 @@
+lov lov-opportunity-categories (
+    name: LOV_OPPORTUNITY_CATEGORIES
+    source {
+        tableName: CRM_OPPORTUNITY_CATEGORIES
+    }
+    columnMapping {
+        return: OPPORTUNITY_CATEGORY_ID
+        display: DESCRIPTION
+    }
+)
+

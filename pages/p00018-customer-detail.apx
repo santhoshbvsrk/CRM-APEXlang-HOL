@@ -1,0 +1,647 @@
+page 18 (
+    name: Customer Detail
+    alias: CUSTOMER-DETAIL
+    title: Customer Detail
+    pageGroup: @customer-management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Uses a compact header and body regions for customer relationship review.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region customer-contacts (
+        name: Customer Contacts
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_CUSTOMER_CONTACTS
+            whereClause: CUSTOMER_ID = to_number(:P18_CUSTOMER_ID)
+            pageItemsToSubmit: P18_CUSTOMER_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists contacts tied to the selected customer.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CONTACT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Contact
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contacts
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column CONTACT_ROLE_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Role
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contact-roles
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column CUSTOMER_CONTACT_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+    )
+
+    region customer-header (
+        name: Customer Header
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select c.CUSTOMER_ID as CUSTOMER_ID
+                     , c.CUSTOMER_CODE as CUSTOMER_CODE
+                     , c.NAME as NAME
+                     , c.CUSTOMER_STATUS_ID as CUSTOMER_STATUS_ID
+                     , c.CUSTOMER_PRIORITY_ID as CUSTOMER_PRIORITY_ID
+                     , c.USER_OWNER_ID as USER_OWNER_ID
+                from CRM_CUSTOMERS c
+                where c.CUSTOMER_ID = to_number(:P18_CUSTOMER_ID)
+                ```
+            pageItemsToSubmit: P18_CUSTOMER_ID
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-left-md
+            ]
+        }
+        comments {
+            comments: Shows only the main customer summary attributes in the header.
+        }
+        componentAppearance {
+            template: @/contextual-info
+            templateOptions: [
+                #DEFAULT#
+                t-ContextualInfo-label--stacked
+            ]
+        }
+
+        column CUSTOMER_CODE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Customer Code
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column CUSTOMER_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column CUSTOMER_PRIORITY_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Priority
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customer-priorities
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column CUSTOMER_STATUS_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customer-statuses
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 19
+                    items: {
+                        P19_CUSTOMER_ID: \#CUSTOMER_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column NAME (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Customer Name
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+    )
+
+    region customer-history (
+        name: Customer History
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_CUSTOMER_HISTORY
+            whereClause: CUSTOMER_ID = to_number(:P18_CUSTOMER_ID)
+            pageItemsToSubmit: P18_CUSTOMER_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: CHANGED_ON desc
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows field-level changes for the selected customer.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CHANGED_BY_USER_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Changed By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column CHANGED_ON (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Changed On
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column CUSTOMER_HIST_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column FIELD_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Field
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column NEW_VALUE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: New Value
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column OLD_VALUE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Old Value
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region customer-orders (
+        name: Customer Orders
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ORDERS
+            whereClause: CUSTOMER_ID = to_number(:P18_CUSTOMER_ID)
+            pageItemsToSubmit: P18_CUSTOMER_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: ORDER_DATE desc
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists orders for the selected customer.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ORDER_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column ORDER_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Order Reference
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: 23
+                    items: {
+                        P23_ORDER_ID: \#ORDER_ID#\
+                    }
+                }
+                linkText: #ORDER_ID#
+            }
+        )
+
+        column ORDER_SOURCE_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Source
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-order-sources
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column ORDER_STATUS_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-order-statuses
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column USER_SALES_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sales User
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    pageItem P18_CUSTOMER_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @customer-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    dynamicAction dialog-refresh-customer-contacts (
+        name: Refresh on dialog close Customer Contacts
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @customer-contacts
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @customer-contacts
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-customer-header (
+        name: Refresh on dialog close Customer Header
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @customer-header
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @customer-header
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-customer-history (
+        name: Refresh on dialog close Customer History
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @customer-history
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @customer-history
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-customer-orders (
+        name: Refresh on dialog close Customer Orders
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @customer-orders
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @customer-orders
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

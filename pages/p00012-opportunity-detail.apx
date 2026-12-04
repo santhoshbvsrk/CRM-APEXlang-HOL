@@ -1,0 +1,692 @@
+page 12 (
+    name: Opportunity Detail
+    alias: OPPORTUNITY-DETAIL
+    title: Opportunity Detail
+    pageGroup: @opportunity-management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Uses a compact header and body regions for full pipeline review.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region opportunity-header (
+        name: Opportunity Header
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select o.OPPORTUNITY_ID as OPPORTUNITY_ID
+                     , o.OPPORTUNITY_CODE as OPPORTUNITY_CODE
+                     , o.OPPORTUNITY_NAME as OPPORTUNITY_NAME
+                     , o.OPPORTUNITY_STAGE_ID as OPPORTUNITY_STAGE_ID
+                     , o.VALUE_AMT as VALUE_AMT
+                     , o.EXPECTED_CLOSE_DATE as EXPECTED_CLOSE_DATE
+                from CRM_OPPORTUNITIES o
+                where o.OPPORTUNITY_ID = to_number(:P12_OPPORTUNITY_ID)
+                ```
+            pageItemsToSubmit: P12_OPPORTUNITY_ID
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-left-md
+            ]
+        }
+        comments {
+            comments: Shows only the main opportunity summary attributes in the header.
+        }
+        componentAppearance {
+            template: @/contextual-info
+            templateOptions: [
+                #DEFAULT#
+                t-ContextualInfo-label--stacked
+            ]
+        }
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 13
+                    items: {
+                        P13_OPPORTUNITY_ID: \#OPPORTUNITY_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column EXPECTED_CLOSE_DATE (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Expected Close Date
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column OPPORTUNITY_CODE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Opportunity Code
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column OPPORTUNITY_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column OPPORTUNITY_NAME (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Opportunity Name
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column OPPORTUNITY_STAGE_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Stage
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-opportunity-stages
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column VALUE_AMT (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region opportunity-products (
+        name: Opportunity Products
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_OPPORTUNITY_PRODUCTS
+            whereClause: OPPORTUNITY_ID = to_number(:P12_OPPORTUNITY_ID)
+            pageItemsToSubmit: P12_OPPORTUNITY_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: INTEREST_RANK_NO
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists products or services of interest for the selected opportunity.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ESTIMATED_QUANTITY (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Estimated Quantity
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+        column ESTIMATED_VALUE_AMT (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Estimated Value
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column INTEREST_NOTES (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Notes
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column INTEREST_RANK_NO (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Rank
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+        column OPPORTUNITY_PRODUCT_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column PRODUCT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-products
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+    )
+
+    region opportunity-quotes (
+        name: Opportunity Quotes
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_QUOTES
+            whereClause: OPPORTUNITY_ID = to_number(:P12_OPPORTUNITY_ID)
+            pageItemsToSubmit: P12_OPPORTUNITY_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: QUOTE_DATE desc, VERSION_NO desc
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows quotes generated for the selected opportunity.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column EXPIRY_DATE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Expiry Date
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column QUOTE_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Quote Date
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column QUOTE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column QUOTE_NO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Quote Number
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 15
+                    items: {
+                        P15_QUOTE_ID: \#QUOTE_ID#\
+                    }
+                }
+                linkText: #QUOTE_NO#
+            }
+        )
+
+        column QUOTE_STATUS_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-quote-statuses
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column TOTAL_AMT (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Total Amount
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column VERSION_NO (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Version
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+    )
+
+    region stage-history (
+        name: Stage History
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_OPPORTUNITY_STAGE_HISTORY
+            whereClause: OPPORTUNITY_ID = to_number(:P12_OPPORTUNITY_ID)
+            pageItemsToSubmit: P12_OPPORTUNITY_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: CHANGED_ON desc
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows stage transitions for the selected opportunity.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CHANGED_BY_USER_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Changed By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column CHANGED_ON (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Changed On
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column NEW_STAGE_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: New Stage
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-opportunity-stages
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column OLD_STAGE_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Old Stage
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-opportunity-stages
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column OPP_STAGE_HIST_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+    )
+
+    pageItem P12_OPPORTUNITY_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @opportunity-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    dynamicAction dialog-refresh-opportunity-header (
+        name: Refresh on dialog close Opportunity Header
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @opportunity-header
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @opportunity-header
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-opportunity-products (
+        name: Refresh on dialog close Opportunity Products
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @opportunity-products
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @opportunity-products
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-opportunity-quotes (
+        name: Refresh on dialog close Opportunity Quotes
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @opportunity-quotes
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @opportunity-quotes
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-stage-history (
+        name: Refresh on dialog close Stage History
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @stage-history
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @stage-history
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

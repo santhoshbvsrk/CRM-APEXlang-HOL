@@ -1,0 +1,11 @@
+lov lov-activity-types (
+    name: LOV_ACTIVITY_TYPES
+    source {
+        tableName: CRM_ACTIVITY_TYPES
+    }
+    columnMapping {
+        return: ACTIVITY_TYPE_ID
+        display: DESCRIPTION
+    }
+)
+

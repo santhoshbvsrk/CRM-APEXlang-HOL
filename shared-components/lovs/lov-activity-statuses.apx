@@ -1,0 +1,11 @@
+lov lov-activity-statuses (
+    name: LOV_ACTIVITY_STATUSES
+    source {
+        tableName: CRM_ACTIVITY_STATUSES
+    }
+    columnMapping {
+        return: ACTIVITY_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

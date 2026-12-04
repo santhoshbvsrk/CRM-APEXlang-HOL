@@ -1,0 +1,170 @@
+page 31 (
+    name: Access Rules
+    alias: ACCESS-RULES
+    title: Access Rules
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists configured access scopes for administrator governance review.
+    }
+
+    region access-rules (
+        name: Access Rules
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ACCESS_RULES
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: ENTITY_NAME, ROLE_ID, ACCESS_SCOPE_CODE
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists configured access scopes for administrator governance review.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCESS_RULE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ACCESS_SCOPE_CODE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Access Scope
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column ENTITY_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Entity
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column ROLE_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Role
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-roles
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column RULE_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Rule Name
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    dynamicAction dialog-refresh-access-rules (
+        name: Refresh on dialog close Access Rules
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @access-rules
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @access-rules
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

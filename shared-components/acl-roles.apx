@@ -1,0 +1,35 @@
+role administrator (
+    name: Administrator
+    description {
+        description: Maintains setup, access, rules, reference data, and support pages.
+    }
+)
+
+role branch-sales-manager (
+    name: Branch Sales Manager
+    description {
+        description: Manages branch sales work, follow-up, assignments, and approvals.
+    }
+)
+
+role chief-sales-officer (
+    name: Chief Sales Officer
+    description {
+        description: Views company-wide sales performance and pipeline reporting.
+    }
+)
+
+role regional-vice-president (
+    name: Regional Vice President
+    description {
+        description: Views regional performance and approves high-value transactions.
+    }
+)
+
+role sales-representative (
+    name: Sales Representative
+    description {
+        description: Maintains assigned sales records and daily customer activities.
+    }
+)
+

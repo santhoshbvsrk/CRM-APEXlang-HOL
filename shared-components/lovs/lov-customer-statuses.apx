@@ -1,0 +1,11 @@
+lov lov-customer-statuses (
+    name: LOV_CUSTOMER_STATUSES
+    source {
+        tableName: CRM_CUSTOMER_STATUSES
+    }
+    columnMapping {
+        return: CUSTOMER_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

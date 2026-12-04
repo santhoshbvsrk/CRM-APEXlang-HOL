@@ -1,0 +1,11 @@
+lov lov-lead-states (
+    name: LOV_LEAD_STATES
+    source {
+        tableName: CRM_LEAD_STATES
+    }
+    columnMapping {
+        return: LEAD_STATE_ID
+        display: DESCRIPTION
+    }
+)
+

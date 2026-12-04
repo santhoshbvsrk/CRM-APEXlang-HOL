@@ -1,0 +1,11 @@
+lov lov-products (
+    name: LOV_PRODUCTS
+    source {
+        tableName: CRM_PRODUCTS
+    }
+    columnMapping {
+        return: PRODUCT_ID
+        display: NAME
+    }
+)
+

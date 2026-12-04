@@ -1,0 +1,110 @@
+list administration-setup (
+    name: Administration Setup
+
+    entry access-rules (
+        label: Access Rules
+        icon {
+            imageIconCssClasses: fa-key
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 31
+            }
+        }
+        userDefinedAttributes {
+            1: Review role-based data access scopes and permissions.
+        }
+        security {
+            authorizationScheme: @administrator
+        }
+    )
+
+    entry approval-rules (
+        label: Approval Rules
+        icon {
+            imageIconCssClasses: fa-clipboard-check-alt
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 32
+            }
+        }
+        userDefinedAttributes {
+            1: Review value thresholds and approval routing rules.
+        }
+        security {
+            authorizationScheme: @administrator
+        }
+    )
+
+    entry duplicate-match-rules (
+        label: Duplicate Match Rules
+        icon {
+            imageIconCssClasses: fa-search
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 33
+            }
+        }
+        userDefinedAttributes {
+            1: Review data-quality duplicate detection rules.
+        }
+        security {
+            authorizationScheme: @administrator
+        }
+    )
+
+    entry products (
+        label: Products
+        icon {
+            imageIconCssClasses: fa-cubes
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 35
+            }
+        }
+        userDefinedAttributes {
+            1: Review products and service categories used in quotes and bookings.
+        }
+        security {
+            authorizationScheme: @administrator
+        }
+    )
+
+    entry users-and-roles (
+        label: Users and Roles
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 34
+            }
+        }
+        userDefinedAttributes {
+            1: Review user hierarchy, branch, region, and role assignment.
+        }
+        security {
+            authorizationScheme: @administrator
+        }
+    )
+
+)
+

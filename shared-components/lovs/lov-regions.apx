@@ -1,0 +1,11 @@
+lov lov-regions (
+    name: LOV_REGIONS
+    source {
+        tableName: CRM_REGIONS
+    }
+    columnMapping {
+        return: REGION_ID
+        display: NAME
+    }
+)
+

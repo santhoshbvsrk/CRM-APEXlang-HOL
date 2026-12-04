@@ -1,0 +1,272 @@
+page 17 (
+    name: Customers
+    alias: CUSTOMERS
+    title: Customers
+    pageGroup: @customer-management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists customers with customer code as the clickable detail reference.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region customers (
+        name: Customers
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_CUSTOMERS
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: NAME
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Reports customer records and links customer code to the detail page.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Account
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column BRANCH_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Branch
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-branches
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column CUSTOMER_CODE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Customer Code
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_CUSTOMER_ID: \#CUSTOMER_ID#\
+                    }
+                }
+                linkText: #CUSTOMER_CODE#
+            }
+        )
+
+        column CUSTOMER_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CUSTOMER_PRIORITY_ID (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Priority
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customer-priorities
+            }
+            layout {
+                sequence: 90
+            }
+        )
+
+        column CUSTOMER_STATUS_ID (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-customer-statuses
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column INDUSTRY_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Industry
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-industries
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Customer Name
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+    )
+
+    button new-customer (
+        buttonName: NEW-CUSTOMER
+        label: New Customer
+        layout {
+            sequence: 1
+            region: @customers
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 19
+            }
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    dynamicAction dialog-refresh-customers (
+        name: Refresh on dialog close Customers
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @customers
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @customers
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

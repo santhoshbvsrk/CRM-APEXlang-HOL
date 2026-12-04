@@ -1,0 +1,11 @@
+lov lov-opportunity-close-reasons (
+    name: LOV_OPPORTUNITY_CLOSE_REASONS
+    source {
+        tableName: CRM_OPPORTUNITY_CLOSE_REASONS
+    }
+    columnMapping {
+        return: OPPORTUNITY_CLOSE_REASON_ID
+        display: DESCRIPTION
+    }
+)
+

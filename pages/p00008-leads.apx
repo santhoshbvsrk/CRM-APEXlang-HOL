@@ -1,0 +1,504 @@
+page 8 (
+    name: Leads
+    alias: LEADS
+    title: Leads
+    pageGroup: @lead-management
+    appearance {
+        pageTemplate: @/left-side-column
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists leads with lead code as the clickable detail reference and sidebar facets for common qualification filters.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region button-bar (
+        name: Button Bar
+        type: staticContent
+        source {
+            htmlCode: <div id="active_facets"></div>
+        }
+        layout {
+            sequence: 10
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--noPadding
+                t-ButtonRegion--noUI
+            ]
+        }
+    )
+
+    region lead-filters (
+        name: Lead Filters
+        type: facetedSearch
+        source {
+            filteredRegion: @leads
+        }
+        layout {
+            sequence: 10
+            slot: leftColumn
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Filters the leads report by status, source, rating, owner, account, contact, and created date.
+        }
+        settings {
+            showCurrentFacets: selector
+            currentFacetsSelector: #active_facets
+            showTotalRowCount: true
+        }
+
+        facet P8_F_ACCOUNT_ID (
+            type: checkboxGroup
+            label {
+                label: Account
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 50
+            }
+            listEntries {
+                maxDisplayedEntries: 6
+            }
+            source {
+                databaseColumn: ACCOUNT_ID
+                dataType: number
+            }
+        )
+
+        facet P8_F_CONTACT_ID (
+            type: checkboxGroup
+            label {
+                label: Contact
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contacts
+            }
+            layout {
+                sequence: 60
+            }
+            listEntries {
+                maxDisplayedEntries: 6
+            }
+            source {
+                databaseColumn: CONTACT_ID
+                dataType: number
+            }
+        )
+
+        facet P8_F_CREATED_ON (
+            type: range
+            label {
+                label: Created On
+            }
+            settings {
+                manualEntry: true
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: CREATED_ON
+                dataType: date
+            }
+        )
+
+        facet P8_F_LEAD_SOURCE_ID (
+            type: checkboxGroup
+            label {
+                label: Source
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-sources
+            }
+            layout {
+                sequence: 20
+            }
+            listEntries {
+                maxDisplayedEntries: 6
+            }
+            source {
+                databaseColumn: LEAD_SOURCE_ID
+                dataType: number
+            }
+        )
+
+        facet P8_F_LEAD_STATE_ID (
+            type: checkboxGroup
+            label {
+                label: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-states
+            }
+            layout {
+                sequence: 10
+            }
+            listEntries {
+                maxDisplayedEntries: 6
+            }
+            source {
+                databaseColumn: LEAD_STATE_ID
+                dataType: number
+            }
+        )
+
+        facet P8_F_LEAD_TYPE_ID (
+            type: checkboxGroup
+            label {
+                label: Rating
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-types
+            }
+            layout {
+                sequence: 30
+            }
+            listEntries {
+                maxDisplayedEntries: 6
+            }
+            source {
+                databaseColumn: LEAD_TYPE_ID
+                dataType: number
+            }
+        )
+
+        facet P8_F_USER_OWNER_ID (
+            type: checkboxGroup
+            label {
+                label: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 40
+            }
+            listEntries {
+                maxDisplayedEntries: 6
+            }
+            source {
+                databaseColumn: USER_OWNER_ID
+                dataType: number
+            }
+        )
+
+        facet P8_SEARCH (
+            type: search
+            label {
+                label: Search
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+    )
+
+    region leads (
+        name: Leads
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_LEADS
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: CREATED_ON desc
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Reports lead records and links lead code to the detail page.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Account
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column CONTACT_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Contact
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contacts
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column CREATED_ON (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 110
+            }
+        )
+
+        column EXPECTED_VALUE_AMT (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Expected Value
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column LEAD_CODE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Lead Code
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 9
+                    items: {
+                        P9_LEAD_ID: \#LEAD_ID#\
+                    }
+                }
+                linkText: #LEAD_CODE#
+            }
+        )
+
+        column LEAD_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column LEAD_SOURCE_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Source
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-sources
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column LEAD_STATE_ID (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-states
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+        column LEAD_SUBJECT (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Lead Subject
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column LEAD_TYPE_ID (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Rating
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-lead-types
+            }
+            layout {
+                sequence: 90
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+    )
+
+    button new-lead (
+        buttonName: NEW-LEAD
+        label: New Lead
+        layout {
+            sequence: 1
+            region: @leads
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10
+            }
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    dynamicAction dialog-refresh-leads (
+        name: Refresh on dialog close Leads
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @leads
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @leads
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

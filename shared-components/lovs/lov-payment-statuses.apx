@@ -1,0 +1,11 @@
+lov lov-payment-statuses (
+    name: LOV_PAYMENT_STATUSES
+    source {
+        tableName: CRM_PAYMENT_STATUSES
+    }
+    columnMapping {
+        return: PAYMENT_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

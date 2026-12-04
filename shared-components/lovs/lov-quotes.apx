@@ -1,0 +1,11 @@
+lov lov-quotes (
+    name: LOV_QUOTES
+    source {
+        tableName: CRM_QUOTES
+    }
+    columnMapping {
+        return: QUOTE_ID
+        display: QUOTE_NO
+    }
+)
+

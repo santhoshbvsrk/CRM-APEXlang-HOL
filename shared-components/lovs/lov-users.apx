@@ -1,0 +1,11 @@
+lov lov-users (
+    name: LOV_USERS
+    source {
+        tableName: CRM_USERS
+    }
+    columnMapping {
+        return: USER_ID
+        display: USERNAME
+    }
+)
+

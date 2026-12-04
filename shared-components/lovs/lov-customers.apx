@@ -1,0 +1,11 @@
+lov lov-customers (
+    name: LOV_CUSTOMERS
+    source {
+        tableName: CRM_CUSTOMERS
+    }
+    columnMapping {
+        return: CUSTOMER_ID
+        display: NAME
+    }
+)
+

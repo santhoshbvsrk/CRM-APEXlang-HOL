@@ -1,0 +1,216 @@
+page 32 (
+    name: Approval Rules
+    alias: APPROVAL-RULES
+    title: Approval Rules
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists approval thresholds and routing rules for administrator review.
+    }
+
+    region approval-rules (
+        name: Approval Rules
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_APPROVAL_RULES
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: SEQ_NO, RULE_NAME
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists approval thresholds and routing rules for administrator review.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column APPROVAL_RULE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column APPROVER_ROLE_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approver Role
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-roles
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column ENTITY_TYPE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Entity Type
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column MAX_AMOUNT (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Maximum Amount
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column MIN_AMOUNT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Minimum Amount
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+        column RESPONSE_DUE_HOURS (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Response Hours
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990
+            }
+        )
+
+        column RULE_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Rule Name
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column SEQ_NO (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 80
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    dynamicAction dialog-refresh-approval-rules (
+        name: Refresh on dialog close Approval Rules
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @approval-rules
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @approval-rules
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

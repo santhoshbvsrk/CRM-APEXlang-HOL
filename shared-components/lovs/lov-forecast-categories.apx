@@ -1,0 +1,11 @@
+lov lov-forecast-categories (
+    name: LOV_FORECAST_CATEGORIES
+    source {
+        tableName: CRM_FORECAST_CATEGORIES
+    }
+    columnMapping {
+        return: FORECAST_CATEGORY_ID
+        display: DESCRIPTION
+    }
+)
+

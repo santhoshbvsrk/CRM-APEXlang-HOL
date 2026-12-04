@@ -1,0 +1,11 @@
+lov lov-activity-outcomes (
+    name: LOV_ACTIVITY_OUTCOMES
+    source {
+        tableName: CRM_ACTIVITY_OUTCOMES
+    }
+    columnMapping {
+        return: ACTIVITY_OUTCOME_ID
+        display: DESCRIPTION
+    }
+)
+

@@ -1,0 +1,11 @@
+lov lov-account-relationship-statuses (
+    name: LOV_ACCOUNT_RELATIONSHIP_STATUSES
+    source {
+        tableName: CRM_ACCOUNT_RELATIONSHIP_STATUSES
+    }
+    columnMapping {
+        return: ACCOUNT_RELATIONSHIP_STATUS_ID
+        display: DESCRIPTION
+    }
+)
+

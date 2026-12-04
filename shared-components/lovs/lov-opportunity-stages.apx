@@ -1,0 +1,11 @@
+lov lov-opportunity-stages (
+    name: LOV_OPPORTUNITY_STAGES
+    source {
+        tableName: CRM_OPPORTUNITY_STAGES
+    }
+    columnMapping {
+        return: OPPORTUNITY_STAGE_ID
+        display: DESCRIPTION
+    }
+)
+

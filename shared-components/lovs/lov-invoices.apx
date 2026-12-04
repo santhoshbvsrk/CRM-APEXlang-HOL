@@ -1,0 +1,11 @@
+lov lov-invoices (
+    name: LOV_INVOICES
+    source {
+        tableName: CRM_INVOICES
+    }
+    columnMapping {
+        return: INVOICE_ID
+        display: INVOICE_NO
+    }
+)
+

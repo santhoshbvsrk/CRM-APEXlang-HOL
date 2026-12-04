@@ -1,0 +1,11 @@
+lov lov-approval-rules (
+    name: LOV_APPROVAL_RULES
+    source {
+        tableName: CRM_APPROVAL_RULES
+    }
+    columnMapping {
+        return: APPROVAL_RULE_ID
+        display: RULE_NAME
+    }
+)
+

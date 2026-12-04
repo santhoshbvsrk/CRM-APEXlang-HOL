@@ -1,0 +1,379 @@
+breadcrumb main-breadcrumb (
+    name: Main Breadcrumb
+
+    entry access-rules (
+        name: Access Rules
+        pageNumber: 31
+        execution {
+            sequence: 220
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 31
+            }
+        }
+    )
+
+    entry account-detail (
+        name: Account Detail
+        pageNumber: 4
+        execution {
+            sequence: 50
+        }
+        appearance {
+            parentEntry: @accounts
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
+    entry accounts (
+        name: Accounts
+        pageNumber: 3
+        execution {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
+
+    entry activities-and-follow-ups (
+        name: Activities and Follow-Ups
+        pageNumber: 20
+        execution {
+            sequence: 150
+        }
+        link {
+            target: {
+                page: 20
+            }
+        }
+    )
+
+    entry administration (
+        name: Administration
+        pageNumber: 30
+        execution {
+            sequence: 210
+        }
+        link {
+            target: {
+                page: 30
+            }
+        }
+    )
+
+    entry approval-queue (
+        name: Approval Queue
+        pageNumber: 28
+        execution {
+            sequence: 200
+        }
+        link {
+            target: {
+                page: 28
+            }
+        }
+    )
+
+    entry approval-rules (
+        name: Approval Rules
+        pageNumber: 32
+        execution {
+            sequence: 230
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 32
+            }
+        }
+    )
+
+    entry contacts (
+        name: Contacts
+        pageNumber: 6
+        execution {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 6
+            }
+        }
+    )
+
+    entry crm-home-dashboard (
+        name: CRM Home Dashboard
+        pageNumber: 1
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry customer-detail (
+        name: Customer Detail
+        pageNumber: 18
+        execution {
+            sequence: 140
+        }
+        appearance {
+            parentEntry: @customers
+        }
+        link {
+            target: {
+                page: 18
+            }
+        }
+    )
+
+    entry customers (
+        name: Customers
+        pageNumber: 17
+        execution {
+            sequence: 130
+        }
+        link {
+            target: {
+                page: 17
+            }
+        }
+    )
+
+    entry duplicate-match-rules (
+        name: Duplicate Match Rules
+        pageNumber: 33
+        execution {
+            sequence: 240
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 33
+            }
+        }
+    )
+
+    entry executive-dashboard (
+        name: Executive Dashboard
+        pageNumber: 2
+        execution {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
+
+    entry invoice-detail (
+        name: Invoice Detail
+        pageNumber: 26
+        execution {
+            sequence: 190
+        }
+        appearance {
+            parentEntry: @invoices-and-payments
+        }
+        link {
+            target: {
+                page: 26
+            }
+        }
+    )
+
+    entry invoices-and-payments (
+        name: Invoices and Payments
+        pageNumber: 25
+        execution {
+            sequence: 180
+        }
+        link {
+            target: {
+                page: 25
+            }
+        }
+    )
+
+    entry lead-detail (
+        name: Lead Detail
+        pageNumber: 9
+        execution {
+            sequence: 80
+        }
+        appearance {
+            parentEntry: @leads
+        }
+        link {
+            target: {
+                page: 9
+            }
+        }
+    )
+
+    entry leads (
+        name: Leads
+        pageNumber: 8
+        execution {
+            sequence: 70
+        }
+        link {
+            target: {
+                page: 8
+            }
+        }
+    )
+
+    entry opportunities (
+        name: Opportunities
+        pageNumber: 11
+        execution {
+            sequence: 90
+        }
+        link {
+            target: {
+                page: 11
+            }
+        }
+    )
+
+    entry opportunity-detail (
+        name: Opportunity Detail
+        pageNumber: 12
+        execution {
+            sequence: 100
+        }
+        appearance {
+            parentEntry: @opportunities
+        }
+        link {
+            target: {
+                page: 12
+            }
+        }
+    )
+
+    entry order-detail (
+        name: Order Detail
+        pageNumber: 23
+        execution {
+            sequence: 170
+        }
+        appearance {
+            parentEntry: @orders
+        }
+        link {
+            target: {
+                page: 23
+            }
+        }
+    )
+
+    entry orders (
+        name: Orders
+        pageNumber: 22
+        execution {
+            sequence: 160
+        }
+        link {
+            target: {
+                page: 22
+            }
+        }
+    )
+
+    entry products (
+        name: Products
+        pageNumber: 35
+        execution {
+            sequence: 260
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 35
+            }
+        }
+    )
+
+    entry quote-detail (
+        name: Quote Detail
+        pageNumber: 15
+        execution {
+            sequence: 120
+        }
+        appearance {
+            parentEntry: @quotes
+        }
+        link {
+            target: {
+                page: 15
+            }
+        }
+    )
+
+    entry quotes (
+        name: Quotes
+        pageNumber: 14
+        execution {
+            sequence: 110
+        }
+        link {
+            target: {
+                page: 14
+            }
+        }
+    )
+
+    entry sales-representative-dashboard (
+        name: Sales Representative Dashboard
+        pageNumber: 36
+        execution {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 36
+            }
+        }
+    )
+
+    entry users-and-roles (
+        name: Users and Roles
+        pageNumber: 34
+        execution {
+            sequence: 250
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 34
+            }
+        }
+    )
+
+)
+

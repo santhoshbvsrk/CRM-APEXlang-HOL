@@ -1,0 +1,523 @@
+page 4 (
+    name: Account Detail
+    alias: ACCOUNT-DETAIL
+    title: Account Detail
+    pageGroup: @accounts-and-contacts
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Uses a compact header and related body regions for full account review.
+    }
+
+    region account-contact-roles (
+        name: Account Contact Roles
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_ACCOUNT_CONTACT_ROLES
+            whereClause: ACCOUNT_ID = to_number(:P4_ACCOUNT_ID)
+            pageItemsToSubmit: P4_ACCOUNT_ID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Shows buying and service roles held by contacts for the selected account.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_CONTACT_ROLE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CONTACT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Contact
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contacts
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column CONTACT_ROLE_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Contact Role
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contact-roles
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column ROLE_NOTES (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Role Notes
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+    )
+
+    region account-contacts (
+        name: Account Contacts
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_CONTACTS
+            whereClause: ACCOUNT_ID = to_number(:P4_ACCOUNT_ID)
+            pageItemsToSubmit: P4_ACCOUNT_ID
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: NAME
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Lists contacts associated with the selected account.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column CONTACT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 7
+                    items: {
+                        P7_CONTACT_ID: \#CONTACT_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column DESIGNATION (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Job Title
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column EMAIL (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Email
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Contact Name
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column PHONE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Phone
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column PREFERRED_CHANNEL_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Preferred Channel
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contact-channels
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+    )
+
+    region account-header (
+        name: Account Header
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.ACCOUNT_ID as ACCOUNT_ID
+                     , a.NAME as NAME
+                     , a.ACCOUNT_RELATIONSHIP_STATUS_ID as ACCOUNT_RELATIONSHIP_STATUS_ID
+                     , a.INDUSTRY_ID as INDUSTRY_ID
+                     , a.BRANCH_ID as BRANCH_ID
+                     , a.USER_OWNER_ID as USER_OWNER_ID
+                from CRM_ACCOUNTS a
+                where a.ACCOUNT_ID = to_number(:P4_ACCOUNT_ID)
+                ```
+            pageItemsToSubmit: P4_ACCOUNT_ID
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-left-md
+            ]
+        }
+        comments {
+            comments: Shows only the main account summary attributes in the header.
+        }
+        componentAppearance {
+            template: @/contextual-info
+            templateOptions: [
+                #DEFAULT#
+                t-ContextualInfo-label--stacked
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column ACCOUNT_RELATIONSHIP_STATUS_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Relationship Status
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-account-relationship-statuses
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column BRANCH_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Branch
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-branches
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 1
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 5
+                    items: {
+                        P5_ACCOUNT_ID: \#ACCOUNT_ID#\
+                    }
+                }
+                linkText: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column INDUSTRY_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Industry
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-industries
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P4_ACCOUNT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @account-header
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    dynamicAction dialog-refresh-account-contact-roles (
+        name: Refresh on dialog close Account Contact Roles
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @account-contact-roles
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @account-contact-roles
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-account-contacts (
+        name: Refresh on dialog close Account Contacts
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @account-contacts
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @account-contacts
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-refresh-account-header (
+        name: Refresh on dialog close Account Header
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @account-header
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @account-header
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

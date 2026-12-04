@@ -1,0 +1,299 @@
+page 11 (
+    name: Opportunities
+    alias: OPPORTUNITIES
+    title: Opportunities
+    pageGroup: @opportunity-management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-chief-sales-officer-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Lists opportunities with opportunity code as the clickable detail reference.
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @main-breadcrumb
+        }
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region opportunities (
+        name: Opportunities
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: CRM_OPPORTUNITIES
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: EXPECTED_CLOSE_DATE, OPPORTUNITY_NAME
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+            ]
+        }
+        comments {
+            comments: Reports opportunity records and links opportunity code to the detail page.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+                t-Report--staticRowColors
+                t-Report--rowHighlight
+                t-Report--horizontalBorders
+                t-Report--hideNoPagination
+            ]
+        }
+
+        column ACCOUNT_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Account
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column EXPECTED_CLOSE_DATE (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Expected Close Date
+            }
+            layout {
+                sequence: 100
+            }
+        )
+
+        column OPPORTUNITY_CATEGORY_ID (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Category
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-opportunity-categories
+            }
+            layout {
+                sequence: 110
+            }
+        )
+
+        column OPPORTUNITY_CODE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Opportunity Code
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    page: 12
+                    items: {
+                        P12_OPPORTUNITY_ID: \#OPPORTUNITY_ID#\
+                    }
+                }
+                linkText: #OPPORTUNITY_CODE#
+            }
+        )
+
+        column OPPORTUNITY_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column OPPORTUNITY_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Opportunity Name
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column OPPORTUNITY_STAGE_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Stage
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-opportunity-stages
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column PRIMARY_CONTACT_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Primary Contact
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-contacts
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column PROBABILITY_PCT (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Probability
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 990D00
+            }
+        )
+
+        column USER_OWNER_ID (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Owner
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-users
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column VALUE_AMT (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    button new-opportunity (
+        buttonName: NEW-OPPORTUNITY
+        label: New Opportunity
+        layout {
+            sequence: 1
+            region: @opportunities
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 13
+            }
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    dynamicAction dialog-refresh-opportunities (
+        name: Refresh on dialog close Opportunities
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @opportunities
+        }
+
+        action refresh (
+            action: refresh
+            settings {
+                maintainPagination: true
+            }
+            affectedElements {
+                selectionType: region
+                region: @opportunities
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

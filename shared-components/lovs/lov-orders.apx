@@ -1,0 +1,11 @@
+lov lov-orders (
+    name: LOV_ORDERS
+    source {
+        tableName: CRM_ORDERS
+    }
+    columnMapping {
+        return: ORDER_ID
+        display: ORDER_ID
+    }
+)
+

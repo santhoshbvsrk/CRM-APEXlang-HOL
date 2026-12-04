@@ -1,0 +1,594 @@
+page 21 (
+    name: Activity Form
+    alias: ACTIVITY-FORM
+    title: Activity Form
+    pageGroup: @sales-work
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    security {
+        authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+    comments {
+        comments: Maintains assignment, timing, reminder, outcome, and notes for one activity.
+    }
+
+    region activity (
+        name: Activity
+        type: form
+        source {
+            location: localDatabase
+            tableName: CRM_ACTIVITIES
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Region--noBorder
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        comments {
+            comments: Maintains one activity record from CRM workflows.
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    pageItem P21_ACTIVITY_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @activity
+            slot: regionBody
+        }
+        source {
+            formRegion: @activity
+            column: ACTIVITY_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_ACTIVITY_OUTCOME_ID (
+        type: selectList
+        label {
+            label: Outcome
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-activity-outcomes
+        }
+        layout {
+            sequence: 40
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @activity
+            column: ACTIVITY_OUTCOME_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_ACTIVITY_STATUS_ID (
+        type: selectList
+        label {
+            label: Status
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-activity-statuses
+        }
+        layout {
+            sequence: 30
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @activity
+            column: ACTIVITY_STATUS_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_ACTIVITY_TYPE_ID (
+        type: selectList
+        label {
+            label: Activity Type
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-activity-types
+        }
+        layout {
+            sequence: 20
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @activity
+            column: ACTIVITY_TYPE_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_ASSIGNED_USER_ID (
+        type: selectList
+        label {
+            label: Assigned User
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users
+        }
+        layout {
+            sequence: 60
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @activity
+            column: ASSIGNED_USER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_COMPLETED_ON (
+        type: datePicker
+        label {
+            label: Completed On
+            alignment: right
+        }
+        layout {
+            sequence: 120
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: COMPLETED_ON
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_DETAIL (
+        type: textarea
+        label {
+            label: Detail
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: DETAIL
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_DUE_ON (
+        type: datePicker
+        label {
+            label: Due On
+            alignment: right
+        }
+        layout {
+            sequence: 110
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: DUE_ON
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_OWNER_USER_ID (
+        type: selectList
+        label {
+            label: Owner
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users
+        }
+        layout {
+            sequence: 50
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @activity
+            column: OWNER_USER_ID
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_REMINDER_ON (
+        type: datePicker
+        label {
+            label: Reminder On
+            alignment: right
+        }
+        layout {
+            sequence: 130
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: REMINDER_ON
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_SCHEDULED_END_ON (
+        type: datePicker
+        label {
+            label: Scheduled End
+            alignment: right
+        }
+        layout {
+            sequence: 100
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: SCHEDULED_END_ON
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_SCHEDULED_START_ON (
+        type: datePicker
+        label {
+            label: Scheduled Start
+            alignment: right
+        }
+        layout {
+            sequence: 90
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: SCHEDULED_START_ON
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P21_SUBJECT (
+        type: textField
+        label {
+            label: Subject
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @activity
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @activity
+            column: SUBJECT
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button apply-changes (
+        buttonName: APPLY-CHANGES
+        label: Apply Changes
+        layout {
+            sequence: 2
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P21_ACTIVITY_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 4
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+
+        triggerAction cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 1
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P21_ACTIVITY_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 3
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P21_ACTIVITY_ID
+        }
+        security {
+            authorizationScheme: @administrator-or-branch-sales-manager-or-regional-vice-president-or-sales-representative
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: P21_ACTIVITY_ID
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 1289403365
+        }
+    )
+
+    process initialize-form-activity (
+        name: Initialize form Activity
+        type: formInitialization
+        formRegion: @activity
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 1332607600
+        }
+    )
+
+    process process-form-activity (
+        name: Process form Activity
+        type: formAutoRowProcessing
+        formRegion: @activity
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 196443154
+        }
+    )
+
+)
+

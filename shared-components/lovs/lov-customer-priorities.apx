@@ -1,0 +1,11 @@
+lov lov-customer-priorities (
+    name: LOV_CUSTOMER_PRIORITIES
+    source {
+        tableName: CRM_CUSTOMER_PRIORITIES
+    }
+    columnMapping {
+        return: CUSTOMER_PRIORITY_ID
+        display: DESCRIPTION
+    }
+)
+

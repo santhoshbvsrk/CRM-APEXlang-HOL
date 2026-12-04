@@ -1,0 +1,11 @@
+lov lov-lead-disqualification-reasons (
+    name: LOV_LEAD_DISQUALIFICATION_REASONS
+    source {
+        tableName: CRM_LEAD_DISQUALIFICATION_REASONS
+    }
+    columnMapping {
+        return: LEAD_DISQUAL_REASON_ID
+        display: DESCRIPTION
+    }
+)
+
